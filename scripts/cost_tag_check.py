@@ -26,13 +26,46 @@ import json
 import sys
 
 
+def missing_addresses(plan: dict) -> list[str]:
+    changes = plan["resource_changes"]
+    if not isinstance(changes, list):
+        raise ValueError("Expected resource_changes array")
+    missing = set()
+    for resource in changes:
+        change = resource["change"]
+        actions = change["actions"]
+        if not isinstance(actions, list):
+            raise ValueError("Expected actions array")
+        if not {"create", "update"}.intersection(actions):
+            continue
+        after = change["after"]
+        if not isinstance(after, dict):
+            raise ValueError("Expected after object")
+        if "tags" not in after:
+            continue
+        tags = after.get("tags_all", after["tags"])
+        account = tags.get("landlord_account_id") if isinstance(tags, dict) else None
+        if not isinstance(account, str) or not account.strip():
+            address = resource["address"]
+            if not isinstance(address, str) or not address.isprintable() or not address.strip():
+                raise ValueError("Invalid resource address")
+            missing.add(address)
+    return sorted(missing)
+
+
 def check_plan(plan_path: str) -> int:
-    """
-    Returns an exit code: 0 if every taggable resource being created/changed has a non-blank
-    `landlord_account_id`, non-zero otherwise.
-    """
-    raise NotImplementedError("Implement this.")
+    try:
+        with open(plan_path, encoding="utf-8") as source:
+            addresses = missing_addresses(json.load(source))
+    except (OSError, ValueError, TypeError, KeyError, RecursionError):
+        print("Cannot read a valid Terraform plan", file=sys.stderr)
+        return 2
+    for address in addresses:
+        print(address)
+    return int(bool(addresses))
 
 
 if __name__ == "__main__":
+    if len(sys.argv) != 2:
+        sys.exit("Usage: cost_tag_check.py PLAN.json")
     sys.exit(check_plan(sys.argv[1]))
