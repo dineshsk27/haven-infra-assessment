@@ -38,6 +38,14 @@ Assistant
 
 The candidate supplied pod events showing three liveness timeouts and a container restart. The request failed at the time of that restart. The events did not establish why the HTTP server stopped responding. See [B0](../B0.md) for the timeout change and its limitations.
 
+### Candidate correction - probe timeouts
+
+Candidate account, edited for clarity
+
+I used OpenAI to help deploy and validate the service. The first AI-assisted fix corrected the probe paths but left both probes at the default one-second timeout. The initial request succeeded. During further testing, I saw the port-forward fail and noticed probe timeouts in the pod events. Kubernetes had restarted the container after three consecutive liveness failures.
+
+I corrected the deployment by setting `timeoutSeconds: 3` on both probes. I kept the five-second interval and the failure threshold of three. I checked the new pod's probe settings and confirmed that a request through the Service returned the expected configuration. The longer timeout allows more time for a response. We did not establish what caused the delay.
+
 ## B1 review
 
 Candidate
