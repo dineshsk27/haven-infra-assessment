@@ -1,15 +1,9 @@
-# ASK.md
+# Product questions before implementation
 
-Fill this in before you write any B2 code.
-
-List up to five questions you would ask the product owner about B2 (the access check and the
-cost-tagging check). Next to each one, write the assumption you'll build on until you get an
-answer.
-
-| # | Question | Assumption I'll make |
-|---|---|---|
-| 1 | | |
-| 2 | | |
-| 3 | | |
-| 4 | | |
-| 5 | | |
+| Question | Working assumption |
+|---|---|
+| Who establishes the manager's identity and scope? | The caller supplies an authenticated manager and authoritative records. Deny other actor types. |
+| Does a manager cover every property in the account? | Yes, including properties without a separate manager assignment. |
+| Which account controls historical reports after a move? | Use the current tenant and property links. Deny missing or ambiguous links. |
+| Should a tag be validated against an account registry? | Require a nonblank string only. No external lookup. |
+| Should findings persist between builds? | Return a complete, deduplicated list per invocation. CI owns report storage. |
