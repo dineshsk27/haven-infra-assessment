@@ -73,4 +73,4 @@ This guide follows the assignment numbering. The starter code calls B1 and B2 ta
 
 ## Recording
 
-Recording link: <!-- paste your link here -->
+The submission email includes a Google Drive link to the narrated screen recording.
