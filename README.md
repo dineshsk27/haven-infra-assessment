@@ -2,6 +2,8 @@
 
 Haven is a multi-tenant real estate platform.
 
+[B1 - Screening report access, cost-tagging findings and test results](B1.md)
+
 ## Domain model
 
 ```
