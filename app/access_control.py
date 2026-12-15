@@ -26,4 +26,21 @@ def can_access_screening_report(
     Return True if actor may view report, False otherwise. Fail closed — if anything needed to
     make this determination is missing (tenant not found, property not found), return False.
     """
-    raise NotImplementedError("Implement this.")
+    if not isinstance(actor, PropertyManager) or not isinstance(report, ScreeningReport):
+        return False
+    account = actor.landlord_account_id
+    if not isinstance(account, str) or not account.strip():
+        return False
+
+    tenant = _unique(tenants, report.tenant_id)
+    if tenant is None:
+        return False
+    identified_property = _unique(properties, tenant.property_id)
+    return identified_property is not None and identified_property.landlord_account_id == account
+
+
+def _unique(records, identifier):
+    if not isinstance(identifier, str) or not identifier.strip() or not records:
+        return None
+    matches = [record for record in records if record.id == identifier]
+    return matches[0] if len(matches) == 1 else None
