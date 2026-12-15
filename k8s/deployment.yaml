@@ -21,11 +21,13 @@ spec:
           ports:
             - containerPort: 8080
           readinessProbe:
+            timeoutSeconds: 3
             httpGet:
               path: /ready
               port: 8080
             periodSeconds: 5
           livenessProbe:
+            timeoutSeconds: 3
             httpGet:
               path: /healthz
               port: 8080
